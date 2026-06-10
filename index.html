@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QuickBite</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0d0d0d;--surface:#161616;--surface2:#1e1e1e;--border:#2a2a2a;
+  --accent:#ff5c1a;--accent2:#ffb347;--text:#f0ede8;--muted:#7a7570;
+  --success:#4ade80;--error:#f87171;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+header{display:flex;align-items:center;gap:14px;padding:22px 40px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:rgba(13,13,13,0.92);backdrop-filter:blur(12px);z-index:100;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:-0.03em;}
+.logo span{color:var(--accent);}
+.badge{font-size:0.65rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  background:var(--accent);color:#fff;padding:3px 8px;border-radius:4px;}
+.tabs{display:flex;gap:4px;padding:20px 40px 0;border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab{padding:10px 20px;font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;
+  border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;
+  transition:all 0.2s;letter-spacing:0.02em;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+main{padding:36px 40px;max-width:1100px;margin:0 auto;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;margin-bottom:6px;letter-spacing:-0.02em;}
+.section-sub{color:var(--muted);font-size:0.9rem;margin-bottom:28px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-grid .full{grid-column:1/-1;}
+.field label{display:block;font-size:0.78rem;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:7px;}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,92,26,0.15);}
+.field select option{background:var(--surface2);}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:8px;border:none;
+  font-family:'Syne',sans-serif;font-weight:600;font-size:0.875rem;cursor:pointer;transition:all 0.18s;letter-spacing:0.01em;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#e04e12;transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.form-actions{margin-top:20px;display:flex;gap:10px;align-items:center;}
+#toast{position:fixed;bottom:28px;right:28px;padding:13px 20px;border-radius:10px;font-size:0.875rem;font-weight:500;
+  opacity:0;transform:translateY(12px);transition:all 0.3s;z-index:999;max-width:360px;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.success{background:#052e16;border:1px solid var(--success);color:var(--success);}
+#toast.error{background:#2d1515;border:1px solid var(--error);color:var(--error);}
+.empresa-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;
+  margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color 0.2s;}
+.empresa-card:hover{border-color:var(--accent);}
+.empresa-card .info h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;}
+.empresa-card .info p{font-size:0.82rem;color:var(--muted);margin-top:2px;}
+.tag{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;padding:3px 9px;border-radius:20px;
+  background:rgba(255,92,26,0.12);color:var(--accent);border:1px solid rgba(255,92,26,0.25);white-space:nowrap;}
+.produto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:16px;}
+.produto-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.produto-item h4{font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:700;}
+.produto-item .preco{color:var(--accent);font-weight:600;margin:6px 0 4px;font-size:1.05rem;}
+.produto-item .desc{font-size:0.8rem;color:var(--muted);}
+.disponivel-badge{display:inline-block;margin-top:8px;font-size:0.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:0.06em;padding:2px 8px;border-radius:20px;}
+.disponivel-badge.sim{background:rgba(74,222,128,0.12);color:var(--success);border:1px solid rgba(74,222,128,0.25);}
+.disponivel-badge.nao{background:rgba(248,113,113,0.1);color:var(--error);border:1px solid rgba(248,113,113,0.2);}
+.result-box{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px;margin-top:20px;}
+.result-box pre{font-size:0.82rem;color:#ccc;overflow-x:auto;white-space:pre-wrap;line-height:1.6;}
+.result-box .result-header{font-family:'Syne',sans-serif;font-size:0.75rem;text-transform:uppercase;
+  letter-spacing:0.1em;color:var(--muted);margin-bottom:12px;}
+.pedido-summary{background:linear-gradient(135deg,rgba(255,92,26,0.08),rgba(255,179,71,0.05));
+  border:1px solid rgba(255,92,26,0.2);border-radius:12px;padding:24px;margin-top:20px;}
+.pedido-summary h3{font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:16px;}
+.pedido-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.88rem;}
+.pedido-row:last-child{border-bottom:none;font-weight:700;font-size:1rem;color:var(--accent);}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);}
+.empty .icon{font-size:2.5rem;margin-bottom:12px;}
+.empty p{font-size:0.9rem;}
+.select-empresa-bar{display:flex;gap:12px;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;}
+.select-empresa-bar .field{flex:1;min-width:200px;}
+.produto-check-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.produto-check-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:border-color 0.2s;}
+.produto-check-item:hover{border-color:var(--accent);}
+.produto-check-item input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;}
+.produto-check-item .nome{font-weight:500;font-size:0.9rem;flex:1;}
+.produto-check-item .preco-check{color:var(--accent);font-weight:600;font-size:0.9rem;}
+@media(max-width:640px){
+  header{padding:16px 20px;}
+  .tabs{padding:16px 20px 0;gap:0;}
+  main{padding:24px 20px;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">E<span>Food</span></div>
+
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('empresas')">🏪 Empresas</button>
+  <button class="tab" onclick="switchTab('produtos')">🍔 Produtos</button>
+  <button class="tab" onclick="switchTab('relatorios')">📊 Relatórios</button>
+  <button class="tab" onclick="switchTab('pedido')">🛒 Pedido</button>
+</div>
+
+<main>
+
+  <!-- EMPRESAS -->
+  <div id="panel-empresas" class="panel active">
+    <h2 class="section-title">Cadastrar Empresa</h2>
+    <p class="section-sub">Registre restaurantes e estabelecimentos na plataforma.</p>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Nome da Empresa</label>
+          <input type="text" id="emp-nome" placeholder="Ex: Burguer Fest" />
+        </div>
+        <div class="field">
+          <label>CNPJ</label>
+          <input type="text" id="emp-cnpj" placeholder="00.000.000/0001-00" />
+        </div>
+        <div class="field">
+          <label>Taxa de Entrega (R$)</label>
+          <input type="number" id="emp-taxa" placeholder="5.90" step="0.01" min="0" />
+        </div>
+        <div class="field full">
+          <label>Endereço</label>
+          <input type="text" id="emp-endereco" placeholder="Rua, número, bairro, cidade" />
+        </div>
+        <div class="field full">
+          <label>Tipo de Culinária</label>
+          <select id="emp-culinaria">
+            <option value="">Selecione...</option>
+            <option>Hambúrguer</option><option>Pizza</option><option>Japonesa</option>
+            <option>Brasileira</option><option>Italiana</option><option>Árabe</option>
+            <option>Vegana</option><option>Mexicana</option><option>Lanches</option><option>Sorvetes</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="cadastrarEmpresa()">+ Cadastrar Empresa</button>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:12px">Empresas Cadastradas</h2>
+    <p class="section-sub">Lista de todas as empresas registradas (em memória).</p>
+    <div id="lista-empresas"></div>
+  </div>
+
+  <!-- PRODUTOS -->
+  <div id="panel-produtos" class="panel">
+    <h2 class="section-title">Cadastrar Produto</h2>
+    <p class="section-sub">Adicione itens ao cardápio de uma empresa.</p>
+
+    <div class="card">
+      <div class="form-grid">
+        <div class="field full">
+          <label>Empresa</label>
+          <select id="prod-empresa"></select>
+        </div>
+        <div class="field">
+          <label>Nome do Produto</label>
+          <input type="text" id="prod-nome" placeholder="Ex: X-Burguer Especial" />
+        </div>
+        <div class="field">
+          <label>Preço (R$)</label>
+          <input type="number" id="prod-preco" placeholder="24.90" step="0.01" min="0" />
+        </div>
+        <div class="field full">
+          <label>Descrição</label>
+          <input type="text" id="prod-descricao" placeholder="Ingredientes e detalhes do produto" />
+        </div>
+        <div class="field full">
+          <label>Categoria</label>
+          <select id="prod-categoria">
+            <option value="">Selecione...</option>
+            <option>Lanche</option><option>Pizza</option><option>Bebida</option>
+            <option>Sobremesa</option><option>Prato Principal</option><option>Entrada</option><option>Combo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="cadastrarProduto()">+ Cadastrar Produto</button>
+      </div>
+    </div>
+
+    <div class="select-empresa-bar">
+      <div class="field">
+        <label>Ver cardápio da empresa</label>
+        <select id="ver-empresa-prod" onchange="carregarProdutos()"></select>
+      </div>
+    </div>
+    <div id="lista-produtos"><div class="empty"><div class="icon">🍔</div><p>Selecione uma empresa para ver os produtos.</p></div></div>
+  </div>
+
+  <!-- RELATÓRIOS -->
+  <div id="panel-relatorios" class="panel">
+    <h2 class="section-title">Relatórios</h2>
+    <p class="section-sub">Análises usando <code style="color:var(--accent)">.map()</code>, <code style="color:var(--accent)">.filter()</code>, <code style="color:var(--accent)">.reduce()</code> e <code style="color:var(--accent)">for...of</code></p>
+
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;">📋 Cardápio Formatado <span style="color:var(--muted);font-weight:400;font-size:0.8rem">— usa .map()</span></div>
+      <div class="select-empresa-bar" style="margin-bottom:12px">
+        <div class="field"><select id="rel-cardapio-emp"></select></div>
+        <button class="btn btn-secondary" onclick="relCardapio()">Consultar</button>
+      </div>
+      <div id="resultado-cardapio"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;">🏷️ Filtrar por Categoria <span style="color:var(--muted);font-weight:400;font-size:0.8rem">— usa .filter()</span></div>
+      <div class="select-empresa-bar" style="margin-bottom:12px;flex-wrap:wrap">
+        <div class="field"><select id="rel-cat-emp"></select></div>
+        <div class="field">
+          <select id="rel-cat-cat">
+            <option value="">Categoria...</option>
+            <option>Lanche</option><option>Pizza</option><option>Bebida</option>
+            <option>Sobremesa</option><option>Prato Principal</option><option>Entrada</option><option>Combo</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" onclick="relCategoria()">Filtrar</button>
+      </div>
+      <div id="resultado-categoria"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;">💰 Valor Total do Cardápio <span style="color:var(--muted);font-weight:400;font-size:0.8rem">— usa .reduce()</span></div>
+      <div class="select-empresa-bar" style="margin-bottom:12px">
+        <div class="field"><select id="rel-total-emp"></select></div>
+        <button class="btn btn-secondary" onclick="relTotal()">Calcular</button>
+      </div>
+      <div id="resultado-total"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:16px;">📊 Resumo Geral <span style="color:var(--muted);font-weight:400;font-size:0.8rem">— usa for...of</span></div>
+      <button class="btn btn-secondary" onclick="relResumo()">Gerar Resumo</button>
+      <div id="resultado-resumo"></div>
+    </div>
+  </div>
+
+  <!-- PEDIDO -->
+  <div id="panel-pedido" class="panel">
+    <h2 class="section-title">Fazer Pedido</h2>
+    <p class="section-sub">Simule um pedido combinando filter, map e reduce.</p>
+
+    <div class="card">
+      <div class="field" style="margin-bottom:16px">
+        <label>Selecionar Empresa</label>
+        <select id="pedido-empresa" onchange="carregarProdutosPedido()"></select>
+      </div>
+      <div id="pedido-produtos"><div class="empty"><div class="icon">🛒</div><p>Selecione uma empresa para ver os itens disponíveis.</p></div></div>
+      <div class="form-actions" style="margin-top:20px">
+        <button class="btn btn-primary" onclick="fazerPedido()">🛵 Confirmar Pedido</button>
+      </div>
+    </div>
+
+    <div id="resultado-pedido"></div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════ "BACKEND" EM MEMÓRIA (simula server.js) ═══════════════
+let empresas = [
+  {
+    id: 1001,
+    nome: "Burguer Fest",
+    cnpj: "12.345.678/0001-90",
+    endereco: "Av. Paulista, 1000 - São Paulo/SP",
+    culinaria: "Hambúrguer",
+    taxaEntrega: 6.50,
+    produtos: [
+      { id: 1, nome: "X-Burguer Clássico", descricao: "Pão, carne, queijo, alface e tomate", preco: 22.90, categoria: "Lanche", disponivel: true },
+      { id: 2, nome: "X-Bacon Especial", descricao: "Pão, carne dupla, bacon e cheddar", preco: 28.90, categoria: "Lanche", disponivel: true },
+      { id: 3, nome: "Coca-Cola Lata", descricao: "350ml gelada", preco: 6.00, categoria: "Bebida", disponivel: true },
+      { id: 4, nome: "Milk-shake Chocolate", descricao: "400ml cremoso", preco: 14.50, categoria: "Sobremesa", disponivel: false },
+    ]
+  },
+  {
+    id: 1002,
+    nome: "Pizzaria Bella Napoli",
+    cnpj: "98.765.432/0001-10",
+    endereco: "Rua Augusta, 500 - São Paulo/SP",
+    culinaria: "Pizza",
+    taxaEntrega: 8.00,
+    produtos: [
+      { id: 5, nome: "Pizza Margherita", descricao: "Molho, mussarela e manjericão", preco: 45.00, categoria: "Pizza", disponivel: true },
+      { id: 6, nome: "Pizza Calabresa", descricao: "Molho, mussarela e calabresa fatiada", preco: 48.00, categoria: "Pizza", disponivel: true },
+      { id: 7, nome: "Refrigerante 2L", descricao: "Sabor à escolha", preco: 12.00, categoria: "Bebida", disponivel: true },
+    ]
+  }
+];
+let nextProdutoId = 8;
+
+// ═══════════════ HELPERS ═══════════════
+function toast(msg, tipo='success'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${tipo}`;
+  setTimeout(()=>{ t.className=''; }, 3500);
+}
+function resultBox(containerId, conteudo){
+  document.getElementById(containerId).innerHTML =
+    `<div class="result-box"><div class="result-header">Resultado da API</div><pre>${JSON.stringify(conteudo,null,2)}</pre></div>`;
+}
+function popularSelects(){
+  const ids=['prod-empresa','ver-empresa-prod','rel-cardapio-emp','rel-cat-emp','rel-total-emp','pedido-empresa'];
+  ids.forEach(id=>{
+    const sel=document.getElementById(id);
+    const current=sel.value;
+    sel.innerHTML='<option value="">Selecione uma empresa...</option>';
+    empresas.forEach(e=>{ sel.innerHTML+=`<option value="${e.id}">${e.nome} (${e.culinaria})</option>`; });
+    if(current) sel.value=current;
+  });
+}
+function renderEmpresas(){
+  const el=document.getElementById('lista-empresas');
+  if(empresas.length===0){
+    el.innerHTML='<div class="empty"><div class="icon">🏪</div><p>Nenhuma empresa cadastrada ainda.</p></div>';
+    return;
+  }
+  el.innerHTML=empresas.map(e=>`
+    <div class="empresa-card">
+      <div class="info">
+        <h3>${e.nome}</h3>
+        <p>CNPJ: ${e.cnpj} · ${e.endereco}</p>
+        <p style="margin-top:4px">Taxa de entrega: <strong style="color:var(--accent)">R$ ${e.taxaEntrega.toFixed(2)}</strong> · ${e.produtos.length} produto(s)</p>
+      </div>
+      <span class="tag">${e.culinaria}</span>
+    </div>`).join('');
+}
+function atualizar(){ popularSelects(); renderEmpresas(); }
+
+// ═══════════════ TABS ═══════════════
+function switchTab(nome){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+nome).classList.add('active');
+  event.target.classList.add('active');
+  atualizar();
+}
+
+// ═══════════════ FASE 2: EMPRESA (POST /empresa) ═══════════════
+function cadastrarEmpresa(){
+  const nome=document.getElementById('emp-nome').value.trim();
+  const cnpj=document.getElementById('emp-cnpj').value.trim();
+  const endereco=document.getElementById('emp-endereco').value.trim();
+  const culinaria=document.getElementById('emp-culinaria').value;
+  const taxaEntrega=document.getElementById('emp-taxa').value;
+
+  if(!nome||!cnpj||!endereco||!culinaria||!taxaEntrega){
+    return toast('Preencha todos os campos.','error');
+  }
+  const novaEmpresa={
+    id: Date.now(),
+    nome, cnpj, endereco, culinaria,
+    taxaEntrega: parseFloat(taxaEntrega),
+    produtos: []
+  };
+  empresas.push(novaEmpresa);
+  toast(`✅ "${novaEmpresa.nome}" cadastrada com sucesso!`);
+  document.querySelectorAll('#panel-empresas input, #panel-empresas select').forEach(el=>el.value='');
+  atualizar();
+}
+
+// ═══════════════ FASE 3: PRODUTO ═══════════════
+function cadastrarProduto(){
+  const empresaId=parseInt(document.getElementById('prod-empresa').value);
+  if(!empresaId) return toast('Selecione uma empresa.','error');
+  const empresa=empresas.find(e=>e.id===empresaId);
+
+  const nome=document.getElementById('prod-nome').value.trim();
+  const descricao=document.getElementById('prod-descricao').value.trim();
+  const preco=document.getElementById('prod-preco').value;
+  const categoria=document.getElementById('prod-categoria').value;
+  if(!nome||!descricao||!preco||!categoria) return toast('Preencha todos os campos do produto.','error');
+
+  const produto={ id: nextProdutoId++, nome, descricao, preco: parseFloat(preco), categoria, disponivel: true };
+  empresa.produtos.push(produto);
+  toast(`✅ "${produto.nome}" cadastrado!`);
+  ['prod-nome','prod-descricao','prod-preco'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prod-categoria').value='';
+  atualizar();
+  if(document.getElementById('ver-empresa-prod').value==empresaId) carregarProdutos();
+}
+function carregarProdutos(){
+  const id=parseInt(document.getElementById('ver-empresa-prod').value);
+  if(!id) return;
+  const empresa=empresas.find(e=>e.id===id);
+  const el=document.getElementById('lista-produtos');
+  if(empresa.produtos.length===0){
+    el.innerHTML='<div class="empty"><div class="icon">🍔</div><p>Nenhum produto cadastrado ainda.</p></div>';
+    return;
+  }
+  el.innerHTML=`<div class="produto-grid">${empresa.produtos.map(p=>`
+    <div class="produto-item">
+      <h4>${p.nome}</h4>
+      <div class="preco">R$ ${p.preco.toFixed(2)}</div>
+      <div class="desc">${p.descricao}</div>
+      <div style="margin-top:6px"><span class="tag">${p.categoria}</span></div>
+      <span class="disponivel-badge ${p.disponivel?'sim':'nao'}">${p.disponivel?'● Disponível':'● Indisponível'}</span>
+    </div>`).join('')}</div>`;
+}
+
+// ═══════════════ FASE 4: RELATÓRIOS ═══════════════
+// .map()
+function relCardapio(){
+  const id=parseInt(document.getElementById('rel-cardapio-emp').value);
+  if(!id) return toast('Selecione uma empresa.','error');
+  const empresa=empresas.find(e=>e.id===id);
+  const cardapio=empresa.produtos.map(p=>({
+    nome:p.nome, preco:`R$ ${p.preco.toFixed(2)}`, categoria:p.categoria, disponivel:p.disponivel
+  }));
+  resultBox('resultado-cardapio',{ empresa: empresa.nome, cardapio });
+}
+// .filter()
+function relCategoria(){
+  const id=parseInt(document.getElementById('rel-cat-emp').value);
+  const cat=document.getElementById('rel-cat-cat').value;
+  if(!id||!cat) return toast('Selecione empresa e categoria.','error');
+  const empresa=empresas.find(e=>e.id===id);
+  const produtos=empresa.produtos.filter(p=>p.categoria.toLowerCase()===cat.toLowerCase() && p.disponivel===true);
+  resultBox('resultado-categoria',{ empresa: empresa.nome, categoria: cat, totalEncontrados: produtos.length, produtos });
+}
+// .reduce()
+function relTotal(){
+  const id=parseInt(document.getElementById('rel-total-emp').value);
+  if(!id) return toast('Selecione uma empresa.','error');
+  const empresa=empresas.find(e=>e.id===id);
+  const total=empresa.produtos.reduce((acc,p)=>acc+p.preco,0);
+  resultBox('resultado-total',{ empresa: empresa.nome, totalProdutos: empresa.produtos.length, valorTotalCardapio:`R$ ${total.toFixed(2)}` });
+}
+// for...of
+function relResumo(){
+  const resumo=[];
+  for(const empresa of empresas){
+    const total=empresa.produtos.reduce((acc,p)=>acc+p.preco,0);
+    const media=empresa.produtos.length>0?total/empresa.produtos.length:0;
+    resumo.push({ id: empresa.id, empresa: empresa.nome, culinaria: empresa.culinaria, totalProdutos: empresa.produtos.length, precoMedio:`R$ ${media.toFixed(2)}` });
+  }
+  resultBox('resultado-resumo', resumo);
+}
+
+// ═══════════════ FASE 5: PEDIDO ═══════════════
+function carregarProdutosPedido(){
+  const id=parseInt(document.getElementById('pedido-empresa').value);
+  if(!id) return;
+  const empresa=empresas.find(e=>e.id===id);
+  const el=document.getElementById('pedido-produtos');
+  if(empresa.produtos.length===0){
+    el.innerHTML='<div class="empty"><div class="icon">🍔</div><p>Nenhum produto cadastrado.</p></div>';
+    return;
+  }
+  el.innerHTML=`<div class="produto-check-list">${empresa.produtos.map(p=>`
+    <label class="produto-check-item">
+      <input type="checkbox" class="produto-check" value="${p.id}" ${!p.disponivel?'disabled':''}/>
+      <span class="nome">${p.nome} <span class="tag" style="margin-left:6px">${p.categoria}</span></span>
+      <span class="preco-check">R$ ${p.preco.toFixed(2)}</span>
+      ${!p.disponivel?'<span style="color:var(--error);font-size:0.75rem">Indisponível</span>':''}
+    </label>`).join('')}</div>`;
+}
+function fazerPedido(){
+  const empresaId=parseInt(document.getElementById('pedido-empresa').value);
+  if(!empresaId) return toast('Selecione uma empresa.','error');
+  const empresa=empresas.find(e=>e.id===empresaId);
+
+  const checks=document.querySelectorAll('.produto-check:checked');
+  const produtoIds=Array.from(checks).map(c=>parseInt(c.value));
+  if(produtoIds.length===0) return toast('Selecione pelo menos um produto.','error');
+
+  const itensSelecionados=empresa.produtos.filter(p=>produtoIds.includes(p.id) && p.disponivel===true);
+  const itensPedido=itensSelecionados.map(p=>({nome:p.nome, preco:p.preco, precoFormatado:`R$ ${p.preco.toFixed(2)}`}));
+  const subtotal=itensSelecionados.reduce((acc,p)=>acc+p.preco,0);
+  const taxaEntrega=empresa.taxaEntrega;
+  const total=subtotal+taxaEntrega;
+
+  document.getElementById('resultado-pedido').innerHTML=`
+    <div class="pedido-summary">
+      <h3>🛵 Pedido realizado com sucesso!</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:16px">${empresa.nome}</p>
+      ${itensPedido.map(i=>`<div class="pedido-row"><span>${i.nome}</span><span>${i.precoFormatado}</span></div>`).join('')}
+      <div class="pedido-row"><span>Subtotal</span><span>R$ ${subtotal.toFixed(2)}</span></div>
+      <div class="pedido-row"><span>Taxa de entrega</span><span>R$ ${taxaEntrega.toFixed(2)}</span></div>
+      <div class="pedido-row"><span>Total Final</span><span>R$ ${total.toFixed(2)}</span></div>
+    </div>`;
+  toast('Pedido realizado! 🎉');
+}
+
+// ═══════════════ INIT ═══════════════
+atualizar();
+</script>
+</body>
+</html>
